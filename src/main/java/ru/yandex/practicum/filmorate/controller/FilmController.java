@@ -79,6 +79,6 @@ public class FilmController {
         return film.getName() == null || film.getName().isBlank() ||
                 film.getDescription() == null || film.getDescription().length() > 200 ||
                 film.getReleaseDate() == null || film.getReleaseDate().isBefore(firstFilmReleaseDate) ||
-                film.getDuration() == null || film.getDuration() < 0;
+                film.getDuration() == null || film.getDuration() <= 0;
     }
 }

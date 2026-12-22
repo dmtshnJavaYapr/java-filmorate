@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,17 +24,19 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/users")
 public class UserController {
     private int nextUserId = 1;
+    @Getter
     private final Map<Integer, User> users = new HashMap<>();
 
     @GetMapping
     public Collection<User> findAll() {
-        log.info("Получили запрос на все фильмы");
+        log.info("Получили запрос на всех пользователей");
         return List.copyOf(users.values());
     }
 
     @PostMapping
     public User addUser(@RequestBody User user) {
         log.info("Запрос на добавление пользователя");
+        log.info(user.toString());
 
         validateUser(user);
         user.setId(nextUserId++);
@@ -81,7 +84,7 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Укажите логин без пробелов");
         }
 
-        if (user.getBirthday() != null || user.getBirthday().isAfter(LocalDate.now())) {
+        if (user.getBirthday() != null && user.getBirthday().isAfter(LocalDate.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Дата рождения не может быть в будущем");
         }
 
