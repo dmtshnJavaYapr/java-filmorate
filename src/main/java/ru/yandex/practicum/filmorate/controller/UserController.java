@@ -35,8 +35,8 @@ public class UserController {
 
     @PostMapping
     public User addUser(@RequestBody User user) {
-        log.info("Запрос на добавление пользователя");
-        log.info(user.toString());
+        log.info("Запрос на добавление пользователя с ID - " + nextUserId);
+        log.debug(user.toString());
 
         validateUser(user);
         user.setId(nextUserId++);
@@ -73,23 +73,33 @@ public class UserController {
     }
 
     private void validateUser(User user) {
-        log.info("Проверяем переданного пользователя на корректность");
+        log.info("Проверяем переданного пользователя с ID " + user.getId() + " на корректность");
 
+        log.debug("Проверяем на наличие email и '@' в нем. ID " + user.getId());
         if (user.getEmail() == null || !user.getEmail().contains("@")) {
+            log.debug("Не нашли email или '@' в нем. ID " + user.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Электронная почта должна содержать @");
         }
 
         String login = user.getLogin();
+        log.debug("Проверяем на наличие логина и пробелов внутри него. ID " + user.getId());
         if (login == null || login.isBlank() || login.codePoints().anyMatch(Character::isWhitespace)) {
+            log.debug("Не нашли логин или в нем есть пробелы. ID " + user.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Укажите логин без пробелов");
         }
 
+        log.debug("Проверяем на наличие дня рождения и не в будущем ли дата. ID + user.getId()");
         if (user.getBirthday() != null && user.getBirthday().isAfter(LocalDate.now())) {
+            log.debug("Не нашли дату или она в будущем. ID " + user.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Дата рождения не может быть в будущем");
         }
 
+        log.debug("Не проверка на ошибку! Просто ищем имя пользователя. ID " + user.getId());
         if (user.getName() == null || user.getName().isBlank()) {
+            log.debug("Не нашли имя пользователя, подставляем на его место логин");
             user.setName(login);
         }
+
+        log.debug("Проверка пользователя с ID " + user.getId() + " прошла");
     }
 }

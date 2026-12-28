@@ -34,7 +34,8 @@ public class FilmController {
     @PostMapping
     public synchronized Film addFilm(@RequestBody Film film) {
         if (hasInvalidFields(film)) {
-            throw new ValidationException("Переданы неправильные значения фильма");
+            throw new ValidationException("Переданы неправильные значения фильма с Id - " + film.getId() +
+                    "\nСмотри лог");
         }
 
         film.setId(nextFilmId);
@@ -76,9 +77,36 @@ public class FilmController {
     }
 
     private boolean hasInvalidFields(Film film) {
-        return film.getName() == null || film.getName().isBlank() ||
-                film.getDescription() == null || film.getDescription().length() > 200 ||
-                film.getReleaseDate() == null || film.getReleaseDate().isBefore(firstFilmReleaseDate) ||
-                film.getDuration() == null || film.getDuration() <= 0;
+        if (film.getName() == null || film.getName().isBlank()) {
+            log.debug("Имя фильма отсутствует или пустое. ID - " + film.getId());
+            return false;
+        }
+
+        if (film.getDescription() == null) {
+            log.debug("Попытка добавить фильм с пустым описанием. ID - " + film.getId());
+            return false;
+        }
+
+        if (film.getDescription().length() > 200) {
+            log.debug("Попытка добавить фильм с описанием длиннее 200 символов. ID - " + film.getId());
+            return false;
+        }
+
+        if (film.getReleaseDate() == null) {
+            log.debug("Попытка добавить фильм без даты выхода. ID - " + film.getId());
+            return false;
+        }
+
+        if (film.getReleaseDate().isBefore(firstFilmReleaseDate)) {
+            log.debug("Попытка добавить фильм с датой выхода до 28 декабря 1895. ID - " + film.getId());
+            return false;
+        }
+
+        if (film.getDuration() == null || film.getDuration() <= 0) {
+            log.debug("Попытка добавить фильм с отсутствующей или нулевой длительностью. ID - " + film.getId());
+            return false;
+        }
+
+        return true;
     }
 }
