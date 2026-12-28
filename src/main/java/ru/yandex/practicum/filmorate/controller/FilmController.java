@@ -13,8 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import lombok.extern.slf4j.Slf4j;
-
 @Slf4j
 @RestController
 @RequestMapping("/films")
@@ -79,34 +77,34 @@ public class FilmController {
     private boolean hasInvalidFields(Film film) {
         if (film.getName() == null || film.getName().isBlank()) {
             log.debug("Имя фильма отсутствует или пустое. ID - " + film.getId());
-            return false;
+            return true;
         }
 
         if (film.getDescription() == null) {
             log.debug("Попытка добавить фильм с пустым описанием. ID - " + film.getId());
-            return false;
+            return true;
         }
 
         if (film.getDescription().length() > 200) {
             log.debug("Попытка добавить фильм с описанием длиннее 200 символов. ID - " + film.getId());
-            return false;
+            return true;
         }
 
         if (film.getReleaseDate() == null) {
             log.debug("Попытка добавить фильм без даты выхода. ID - " + film.getId());
-            return false;
+            return true;
         }
 
         if (film.getReleaseDate().isBefore(firstFilmReleaseDate)) {
             log.debug("Попытка добавить фильм с датой выхода до 28 декабря 1895. ID - " + film.getId());
-            return false;
+            return true;
         }
 
         if (film.getDuration() == null || film.getDuration() <= 0) {
             log.debug("Попытка добавить фильм с отсутствующей или нулевой длительностью. ID - " + film.getId());
-            return false;
+            return true;
         }
 
-        return true;
+        return false;
     }
 }
